@@ -1,0 +1,180 @@
+{
+  "trained_at": "2026-12-20T07:13:53+00:00",
+  "snapshot_at": "2026-12-19 11:23:22.527998+00:00",
+  "dataset": {
+    "rows": 27413,
+    "train_rows": 21930,
+    "test_rows": 5483,
+    "start_date": "2026-01-01",
+    "cutoff_days": 90,
+    "test_fraction": 0.2,
+    "train_range": [
+      "2026-01-01",
+      "2026-07-30"
+    ],
+    "test_range": [
+      "2026-07-30",
+      "2026-09-20"
+    ],
+    "merge_rate_train": 0.5918376652986777,
+    "merge_rate_test": 0.6080612803209922
+  },
+  "cv": {
+    "folds": 3,
+    "n_iter": 2,
+    "scoring": "roc_auc",
+    "splitter": "TimeSeriesSplit"
+  },
+  "winner": {
+    "name": "rf",
+    "cv_roc_auc": 0.8704098100333928,
+    "params": {
+      "n_estimators": 200,
+      "min_samples_leaf": 10,
+      "max_features": 0.3,
+      "max_depth": 10,
+      "class_weight": null
+    }
+  },
+  "results": [
+    {
+      "model": "baseline",
+      "cv_roc_auc": 0.5,
+      "params": {},
+      "test_accuracy": 0.6080612803209922,
+      "test_precision": 0.6080612803209922,
+      "test_recall": 1.0,
+      "test_f1": 0.7562663037314279,
+      "test_f1_macro": 0.37813315186571395,
+      "test_roc_auc": 0.5
+    },
+    {
+      "model": "repo_only",
+      "cv_roc_auc": 0.7157990101070483,
+      "params": {},
+      "test_accuracy": 0.7131132591646908,
+      "test_precision": 0.694757796947578,
+      "test_recall": 0.9421115776844631,
+      "test_f1": 0.7997453851050287,
+      "test_f1_macro": 0.6470600921024983,
+      "test_roc_auc": 0.7172766703057714
+    },
+    {
+      "model": "logreg",
+      "cv_roc_auc": 0.8552080706763752,
+      "params": {
+        "C": 0.0745934328572655,
+        "class_weight": null
+      },
+      "test_accuracy": 0.7917198613897501,
+      "test_precision": 0.8039378813089295,
+      "test_recall": 0.8695260947810438,
+      "test_f1": 0.8354466858789625,
+      "test_f1_macro": 0.7758952257015279,
+      "test_roc_auc": 0.8603507078947169
+    },
+    {
+      "model": "rf",
+      "cv_roc_auc": 0.8704098100333928,
+      "params": {
+        "n_estimators": 200,
+        "min_samples_leaf": 10,
+        "max_features": 0.3,
+        "max_depth": 10,
+        "class_weight": null
+      },
+      "test_accuracy": 0.8006565748677731,
+      "test_precision": 0.8155449169248099,
+      "test_recall": 0.8686262747450509,
+      "test_f1": 0.8412490922294844,
+      "test_f1_macro": 0.7867112895599762,
+      "test_roc_auc": 0.8651147155399074
+    },
+    {
+      "model": "gb",
+      "cv_roc_auc": 0.8671130324858517,
+      "params": {
+        "learning_rate": 0.10068858772001629,
+        "max_depth": 3,
+        "min_samples_leaf": 50,
+        "n_estimators": 300,
+        "subsample": 1.0
+      },
+      "test_accuracy": 0.7953674995440452,
+      "test_precision": 0.8163615560640732,
+      "test_recall": 0.8560287942411517,
+      "test_f1": 0.8357247437774524,
+      "test_f1_macro": 0.7822240740163857,
+      "test_roc_auc": 0.8636832661387686
+    }
+  ],
+  "winner_confusion_matrix_test": {
+    "tn": 1494,
+    "fp": 655,
+    "fn": 438,
+    "tp": 2896
+  },
+  "top_features": [
+    {
+      "feature": "num__author_merge_rate",
+      "score": 0.3532
+    },
+    {
+      "feature": "log_num__author_prior_prs",
+      "score": 0.1527
+    },
+    {
+      "feature": "num__repo_merge_rate",
+      "score": 0.1315
+    },
+    {
+      "feature": "cat__language_C++",
+      "score": 0.0664
+    },
+    {
+      "feature": "cat__repo_react/react-native",
+      "score": 0.0658
+    },
+    {
+      "feature": "log_num__stars",
+      "score": 0.0235
+    },
+    {
+      "feature": "log_num__forks",
+      "score": 0.0233
+    },
+    {
+      "feature": "log_num__repo_prior_prs",
+      "score": 0.0173
+    },
+    {
+      "feature": "title__wip",
+      "score": 0.0138
+    },
+    {
+      "feature": "log_num__title_len",
+      "score": 0.0104
+    },
+    {
+      "feature": "num__kw_wip",
+      "score": 0.007
+    },
+    {
+      "feature": "cat__language_Go",
+      "score": 0.0053
+    },
+    {
+      "feature": "title__directories",
+      "score": 0.0048
+    },
+    {
+      "feature": "title__to",
+      "score": 0.0046
+    },
+    {
+      "feature": "title__deps",
+      "score": 0.0045
+    }
+  ],
+  "note": "Test metrics come from the model fit on the train part only; the saved model is refit on all rows."
+}
