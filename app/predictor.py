@@ -9,6 +9,7 @@ import json
 import logging
 import re
 import threading
+import sys 
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -151,3 +152,17 @@ def get_predictor() -> Predictor:
                 log.info("model '%s' loaded (%d repos, %d authors)", _predictor.name,
                          len(_predictor.lookup["repos"]), len(_predictor.lookup["authors"]))
     return _predictor
+if __name__ == "__main__":
+    # Try the predictor from the terminal (project root, venv active):
+    #   python -m app.predictor ansible/awx "Fix crash when config is empty"
+    #   python -m app.predictor ansible/awx "Fix crash when config is empty" some-github-login
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    if len(sys.argv) < 3:
+        sys.exit('usage: python -m app.predictor <repo> "<title>" [author]')
+    repo, title = sys.argv[1], sys.argv[2]
+    author = sys.argv[3] if len(sys.argv) > 3 else None
+    try:
+        print(get_predictor().predict(repo, title, author, None))
+    except UnknownRepo as exc:
+        sys.exit(str(exc))
