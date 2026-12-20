@@ -152,6 +152,8 @@ def get_predictor() -> Predictor:
                 log.info("model '%s' loaded (%d repos, %d authors)", _predictor.name,
                          len(_predictor.lookup["repos"]), len(_predictor.lookup["authors"]))
     return _predictor
+
+
 if __name__ == "__main__":
     # Try the predictor from the terminal (project root, venv active):
     #   python -m app.predictor ansible/awx "Fix crash when config is empty"
