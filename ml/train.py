@@ -15,6 +15,7 @@ import argparse
 import json
 import logging
 import sys
+import warnings
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -31,6 +32,9 @@ from ml.features import (CUTOFF_DAYS, FEATURE_COLUMNS, SNAPSHOT_PATH, START_DATE
 from ml.pipeline import MODEL_NAMES, PARAM_DISTRIBUTIONS, RANDOM_STATE, TARGET, build_pipeline, feature_names
 
 log = logging.getLogger("ml.train")
+
+# scikit-learn 1.10 warns that LogisticRegression(C=...) will be renamed; harmless until 1.14.
+warnings.filterwarnings("ignore", message="'C' was deprecated", category=FutureWarning)
 
 MODELS_DIR = Path("models")
 DEPLOYABLE = ("logreg", "rf", "gb")        # baseline / repo_only are yardsticks only
@@ -54,14 +58,14 @@ def evaluate(model, X: pd.DataFrame, y: pd.Series) -> dict:
     }
 
 
-def fit_model(name: str, X: pd.DataFrame, y: pd.Series, n_iter: int, n_splits: int):
+def fit_model(name: str, X: pd.DataFrame, y: pd.Series, n_iter: int, n_splits: int, n_jobs: int = 1):
     """Tune (if the model has a search space) and return (fitted model, cv_auc, best params)."""
     pipe = build_pipeline(name)
     cv = TimeSeriesSplit(n_splits=n_splits)
     space = PARAM_DISTRIBUTIONS[name]
     if space:
         search = RandomizedSearchCV(pipe, space, n_iter=n_iter, scoring="roc_auc", cv=cv,
-                                    n_jobs=1 if name == "rf" else -1,
+                                    n_jobs=n_jobs,
                                     random_state=RANDOM_STATE, refit=True)
         search.fit(X, y)
         params = {k.replace("clf__", ""): _py(v) for k, v in search.best_params_.items()}
@@ -111,6 +115,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--n-iter", type=int, default=10, help="random-search candidates per model")
     parser.add_argument("--splits", type=int, default=5, help="time-ordered CV folds")
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="parallel worker processes for the search (1 = safest; more needs more RAM, esp. on Windows)")
     parser.add_argument("--models", nargs="+", default=list(MODEL_NAMES), choices=MODEL_NAMES)
     parser.add_argument("--quick", action="store_true", help="2 candidates, 3 folds (smoke run)")
     args = parser.parse_args()
@@ -133,7 +139,7 @@ def main() -> int:
     results, fitted = [], {}
     for name in args.models:
         log.info("tuning %s ...", name)
-        model, cv_auc, params = fit_model(name, X_train, y_train, args.n_iter, args.splits)
+        model, cv_auc, params = fit_model(name, X_train, y_train, args.n_iter, args.splits, args.jobs)
         fitted[name] = model
         results.append({"model": name, "cv_roc_auc": cv_auc, "params": params,
                         **{f"test_{k}": v for k, v in evaluate(model, X_test, y_test).items()}})
