@@ -1,0 +1,71 @@
+
+:root {
+  --font: "Google Sans", Inter, system-ui, sans-serif;
+
+  --bg: #eef2f9;
+  --text: #1e293b;
+  --heading: #0f172a;
+  --subtext: #64748b;
+
+  --card: #ffffff;
+  --card-border: rgba(195, 197, 201, 0.479);
+  --card-shadow: 0 4px 20px -2px rgba(99, 102, 241, 0.05);
+
+  --subtle: #f1f5f9;
+  --sidebar: #13182b;
+
+  --brand-50: #f4f3ff;
+  --brand-100: #ebe9fe;
+  --brand-500: #6366f1;
+  --brand-600: #4f46e5;
+  --brand-700: #4338ca;
+  --brand-900: #312e81;
+}
+
+[data-theme='dark'] {
+  --bg: #0b0f17;
+  --text: #f1f5f9;
+  --heading: #ffffff;
+  --subtext: #94a3b8;
+
+  --card: #131b2e;
+  --card-border: #1f293d;
+  --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+
+  --subtle: #1a233a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+select,
+input {
+  font: inherit;
+}
+
+button,
+select,
+input,
+a {
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+#root {
+  min-height: 100vh;
+}
