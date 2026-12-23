@@ -7,6 +7,8 @@ from dotenv import load_dotenv
 from postgrest.exceptions import APIError
 from supabase import create_client
 
+from datetime import datetime, timezone
+
 load_dotenv()
 log = logging.getLogger("app.db")
 
@@ -126,3 +128,143 @@ def get_pr_stats():
         }
 
     return _cached(("pr_stats",), load)
+
+
+def get_repo(repo_id: int):
+    def load():
+        res = _run(
+            lambda: get_client().table("repos")
+                .select("id,full_name,language,stars,forks")
+                .eq("id", repo_id)
+                .limit(1)
+                .execute(),
+            f"fetch repo {repo_id}",
+        )
+        return res.data[0] if res.data else None
+
+    return _cached(("repo", repo_id), load)
+
+
+def get_repos():
+    def load():
+        res = _run(
+            lambda: get_client().table("repos")
+                .select("id,full_name,language,stars,forks")
+                .order("full_name")
+                .execute(),
+            "fetch all repos",
+        )
+        return res.data or []
+
+    return _cached(("repos",), load)
+
+def get_repo_authors(repo_id: int):
+    def load():
+        res = _run(
+            lambda: get_client().table("pull_requests")
+                .select("user_login")
+                .eq("repo_id", repo_id)
+                .not_.is_("user_login", "null")
+                .execute(),
+            f"fetch authors for repo {repo_id}",
+        )
+
+        authors = {
+            row["user_login"]
+            for row in (res.data or [])
+            if row["user_login"]
+        }
+
+        return sorted(authors, key=str.lower)
+
+    return _cached(("repo_authors", repo_id), load)
+
+
+def get_author_prs(repo_id: int, user_login: str):
+    def load():
+        res = _run(
+            lambda: get_client().table("pull_requests")
+                .select("id,number,title,state,created_at,merged_at")
+                .eq("repo_id", repo_id)
+                .eq("user_login", user_login)
+                .eq("state", "open")
+                .order("created_at", desc=True)
+                .execute(),
+            f"fetch PRs for {user_login} in repo {repo_id}",
+        )
+
+        return res.data or []
+
+    return _cached(("author_prs", repo_id, user_login), load)
+
+
+
+
+def get_resolved_history(repo_id: int, user_login: str, created_at: str):
+    def load():
+        prediction_time = datetime.fromisoformat(
+            created_at.replace("Z", "+00:00")
+        ).astimezone(timezone.utc)
+
+        columns = (
+            "id,repo_id,user_login,created_at,"
+            "closed_at,merged_at,state"
+        )
+
+        rows = []
+        start = 0
+        page_size = 1000
+
+        while True:
+            end = start + page_size - 1
+
+            res = _run(
+                lambda: get_client().table("pull_requests")
+                    .select(columns)
+                    .or_(
+                        f"repo_id.eq.{repo_id},user_login.eq.{user_login}"
+                    )
+                    .lt("created_at", created_at)
+                    .order("id")
+                    .range(start, end)
+                    .execute(),
+                f"fetch prediction history for repo {repo_id}",
+            )
+
+            batch = res.data or []
+            rows.extend(batch)
+
+            if len(batch) < page_size:
+                break
+
+            start += page_size
+
+        history = []
+
+        for pr in rows:
+            is_resolved = (
+                pr["merged_at"] is not None
+                or (
+                    pr["state"] == "closed"
+                    and pr["closed_at"] is not None
+                )
+            )
+
+            if not is_resolved:
+                continue
+
+            resolved_at = pr["closed_at"] or pr["merged_at"]
+
+            resolved_time = datetime.fromisoformat(
+                resolved_at.replace("Z", "+00:00")
+            ).astimezone(timezone.utc)
+
+            if resolved_time < prediction_time:
+                history.append(pr)
+
+        return history
+
+    return _cached(
+        ("resolved_history", repo_id, user_login, created_at),
+        load
+    )

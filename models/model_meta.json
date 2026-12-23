@@ -1,0 +1,33 @@
+{
+  "trained_at": "2026-12-20T19:44:46.958837+00:00",
+  "sklearn_version": "1.10.0",
+  "model": "random_forest",
+  "cv_roc_auc": {
+    "logistic_regression": 0.831,
+    "random_forest": 0.8704,
+    "gradient_boosting": 0.869
+  },
+  "test_metrics": {
+    "baseline: always merged": {
+      "accuracy": 0.5998,
+      "precision": 0.5998,
+      "recall": 1.0,
+      "f1": 0.7498,
+      "roc_auc": 0.5
+    },
+    "baseline: per-repo rate": {
+      "accuracy": 0.7195,
+      "precision": 0.6989,
+      "recall": 0.9352,
+      "f1": 0.8,
+      "roc_auc": 0.7088
+    },
+    "model: random_forest": {
+      "accuracy": 0.7978,
+      "precision": 0.7869,
+      "recall": 0.9091,
+      "f1": 0.8436,
+      "roc_auc": 0.8707
+    }
+  }
+}
