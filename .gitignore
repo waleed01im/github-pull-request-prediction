@@ -4,6 +4,5 @@ __pycache__/
 .env
 data/*
 !data/.gitkeep
-models/*.joblib
 .ipynb_checkpoints/
 .DS_Store
