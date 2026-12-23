@@ -43,7 +43,10 @@ async def unexpected_error(request: Request, exc: Exception):
     log.exception("Unexpected error on %s", request.url.path)
     return JSONResponse(status_code=500, content={"error": "Something went wrong on our side."})
 
-
+@app.get("/")
+def root():
+    return {"Status": "ok" , "Backend is running!!"}
+    
 @app.get("/health")
 def health():
     return {"status": "ok"}
