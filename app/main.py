@@ -45,8 +45,8 @@ async def unexpected_error(request: Request, exc: Exception):
 
 @app.get("/")
 def root():
-    return {"Status": "ok" , "Backend is running!!"}
-    
+    return {"status": "ok", "message": "Backend is running!!"}
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
